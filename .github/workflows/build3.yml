@@ -1,0 +1,31 @@
+name: Build APK v3
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.6
+      - name: Build
+        run: |
+          unzip -q pn532-nfc-tool.zip
+          cd pn532-nfc-tool
+          T=app/src/main/java/com/example/pn532/transport/UsbSerialPn532Transport.kt
+          P=app/src/main/java/com/example/pn532/protocol/Pn532Protocol.kt
+          sed -i 's/import kotlinx.coroutines.resume/import kotlin.coroutines.resume/' $T
+          sed -i 's/Intent(action), PendingIntent.FLAG_MUTABLE/Intent(action).setPackage(context.packageName), PendingIntent.FLAG_MUTABLE/' $T
+          sed -i 's|context.registerReceiver(receiver, IntentFilter(action))|androidx.core.content.ContextCompat.registerReceiver(context, receiver, IntentFilter(action), androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)|' $T
+          sed -i 's/catch (_: IllegalArgumentException)/catch (e: IllegalArgumentException)/' $P
+          gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pn532-debug-apk
+          path: pn532-nfc-tool/app/build/outputs/apk/debug/*.apk
