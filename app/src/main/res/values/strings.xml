@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">PN532 NFC Tool</string>
+    <string name="btn_connect">连接 USB OTG</string>
+    <string name="btn_scan">寻卡</string>
+    <string name="firmware_placeholder">固件版本: --</string>
+    <string name="firmware_format">固件版本: %1$s</string>
+    <string name="card_placeholder">卡片信息: --</string>
+    <string name="card_format">UID: %1$s  SAK: %2$s</string>
+</resources>
